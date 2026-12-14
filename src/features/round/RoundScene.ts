@@ -120,13 +120,13 @@ export class RoundScene extends Phaser.Scene {
     while (this.spawnIndex < ROUND_SPAWN_SCHEDULE.length) {
       const spawn = ROUND_SPAWN_SCHEDULE[this.spawnIndex];
       if (spawn.elapsedMs > this.state.elapsedMs) break;
-      if (spawn.elapsedMs > previousElapsedMs) this.bills.add(this.createScheduledBill(spawn));
+      if (spawn.elapsedMs > previousElapsedMs) this.createScheduledBill(spawn);
       this.spawnIndex += 1;
     }
   }
 
   private createScheduledBill(spawn: BillSpawn): Bill {
-    return createBill(this, spawn.x, spawn.kind, spawn.elapsedMs);
+    return createBill(this.bills, spawn.x, spawn.kind, spawn.elapsedMs);
   }
 
   private collectBill(...objects: unknown[]): void {
