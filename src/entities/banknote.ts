@@ -17,7 +17,7 @@ export function createBill(scene: Phaser.Scene, x: number, kind: BillKind, spawn
   const config = BILL_CONFIG[kind];
   const bill = scene.physics.add.image(x, -config.heightPx / 2, config.textureKey) as Bill;
   bill.setDisplaySize(config.widthPx, config.heightPx);
-  bill.body.setAllowGravity(false);
+  (bill.body as Phaser.Physics.Arcade.Body).allowGravity = false;
   bill.setVelocityY(config.fallSpeedPxPerSecond);
   bill.setVelocityX(0);
   bill.setData('baseX', x);
