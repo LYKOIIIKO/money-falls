@@ -2,14 +2,12 @@ import Phaser from 'phaser';
 import courtyardUrl from '../../assets/courtyard.png';
 import characterSheetUrl from '../../assets/character-and-banknotes.png';
 import { createSmallBill, updateSmallBill, type SmallBill } from '../../entities/banknote';
-import { createPlayer, updatePlayer, type PlayerKeys } from '../../entities/player';
+import { createPlayer, preloadPlayer, resetPlayer, updatePlayer, type PlayerActor, type PlayerKeys } from '../../entities/player';
 import {
   FLOOR_Y_PX,
   GAME_HEIGHT_PX,
   GAME_WIDTH_PX,
-  ROUND_DURATION_MS,
   SPAWN_INTERVAL_MS,
-  WORLD_GRAVITY_PX_PER_SECOND,
 } from '../../shared/config/game';
 import { addTransparentCrop } from '../../shared/assets/cropTexture';
 import { roundEvents } from './roundEvents';
@@ -17,10 +15,10 @@ import { advanceRound, collectBill, createRoundState, startRound, type RoundStat
 
 const SMALL_BILL_CROP = { x: 735, y: 645, width: 205, height: 145 };
 const PLAYER_IDLE_CROP = { x: 0, y: 0, width: 360, height: 870 };
-const PLAYER_JUMP_CROP = { x: 360, y: 0, width: 430, height: 830 };
+const PLAYER_JUMP_CROP = { x: 375, y: 0, width: 402, height: 808 };
 
 export class RoundScene extends Phaser.Scene {
-  private player!: Phaser.Physics.Arcade.Sprite;
+  private player!: PlayerActor;
   private keys!: PlayerKeys;
   private bills!: Phaser.Physics.Arcade.Group;
   private state: RoundState = createRoundState();
@@ -33,20 +31,26 @@ export class RoundScene extends Phaser.Scene {
   preload(): void {
     this.load.image('courtyard', courtyardUrl);
     this.load.image('character-sheet', characterSheetUrl);
+    preloadPlayer(this);
   }
 
   create(): void {
     this.add.image(0, 0, 'courtyard').setOrigin(0, 0).setDisplaySize(GAME_WIDTH_PX, GAME_HEIGHT_PX);
-    addTransparentCrop(this, 'character-sheet', 'player-idle', PLAYER_IDLE_CROP);
-    addTransparentCrop(this, 'character-sheet', 'player-jump', PLAYER_JUMP_CROP);
+    addTransparentCrop(this, 'character-sheet', 'player-idle', PLAYER_IDLE_CROP, {
+      backgroundSeed: { x: 170, y: 800 },
+    });
+    addTransparentCrop(this, 'character-sheet', 'player-jump', PLAYER_JUMP_CROP, {
+      clear: { x: 340, y: 630, width: 62, height: 178 },
+    });
     addTransparentCrop(this, 'character-sheet', 'small-bill', SMALL_BILL_CROP);
     this.physics.world.setBounds(0, 0, GAME_WIDTH_PX, FLOOR_Y_PX);
-    this.player = createPlayer(this);
+    this.player = createPlayer(this, FLOOR_Y_PX);
     this.keys = this.createKeys();
-    this.bills = this.physics.add.group();
-    this.physics.add.overlap(this.player, this.bills, this.collectBill, undefined, this);
+    this.bills = this.physics.add.group({ allowGravity: false });
+    this.physics.add.overlap(this.player.hitbox, this.bills, this.collectBill, undefined, this);
     roundEvents.on('start', () => this.beginRound());
     roundEvents.on('retry', () => this.beginRound());
+    roundEvents.emit('ready', undefined);
   }
 
   update(_time: number, delta: number): void {
@@ -70,7 +74,7 @@ export class RoundScene extends Phaser.Scene {
     this.active = true;
     this.elapsedMs = 0;
     this.state = startRound();
-    this.player.setPosition(170, FLOOR_Y_PX - 78).setVelocity(0, 0).setTexture('player-idle');
+    resetPlayer(this.player, FLOOR_Y_PX);
     this.bills.clear(true, true);
     this.spawnTimer?.remove(false);
     this.spawnTimer = this.time.addEvent({ delay: SPAWN_INTERVAL_MS, loop: true, callback: this.spawnBill, callbackScope: this });
@@ -81,7 +85,9 @@ export class RoundScene extends Phaser.Scene {
   private spawnBill(): void {
     if (!this.active) return;
     const x = 90 + ((Math.floor(this.elapsedMs / SPAWN_INTERVAL_MS) * 173) % 900);
-    this.bills.add(createSmallBill(this, x));
+    const bill = createSmallBill(this, x);
+    this.bills.add(bill);
+    bill.setVelocityY(112);
   }
 
   private collectBill(...objects: unknown[]): void {

@@ -43,7 +43,7 @@ export function createGuestRecordApp(options: GuestRecordAppOptions = {}): Fasti
   const app = Fastify({ logger: false });
 
   if (options.staticRoot) {
-    app.register(fastifyStatic, { root: options.staticRoot, wildcard: false, index: false });
+    app.register(fastifyStatic, { root: options.staticRoot, index: false });
     app.get('/', (_request, reply) => reply.sendFile('index.html'));
   }
 

@@ -20,8 +20,6 @@ const recordClient = createGuestRecordClient();
 let personalRecord = 0;
 let pendingScore: number | undefined;
 
-createGame();
-
 const showStart = (): void => {
   startPanel.classList.remove('is-hidden');
   resultPanel.classList.add('is-hidden');
@@ -60,6 +58,10 @@ const retrySave = (): void => {
   if (pendingScore !== undefined) void saveCompletedScore(pendingScore);
 };
 
+roundEvents.on('ready', () => {
+  startButton.disabled = false;
+  showStart();
+});
 startButton.addEventListener('click', begin);
 retryButton.addEventListener('click', begin);
 retryRecordButton.addEventListener('click', retrySave);
@@ -82,7 +84,8 @@ roundEvents.on('finished', (state) => {
   void saveCompletedScore(state.score);
 });
 
-showStart();
 void recordClient.loadRecord().then((record: GuestRecord) => showRecord(record.record)).catch(() => {
   recordStatusElement.textContent = 'Рекорд пока недоступен.';
 });
+
+createGame();

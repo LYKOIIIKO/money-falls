@@ -13,7 +13,6 @@ export interface SmallBill extends Phaser.Physics.Arcade.Image {
 export function createSmallBill(scene: Phaser.Scene, x: number): SmallBill {
   const bill = scene.physics.add.image(x, -30, 'small-bill') as SmallBill;
   bill.setDisplaySize(SMALL_BILL_WIDTH_PX, SMALL_BILL_HEIGHT_PX);
-  bill.setVelocityY(88 + Math.random() * 28);
   bill.setVelocityX(0);
   bill.setData('baseX', x);
   bill.billValue = SMALL_BILL_VALUE;
