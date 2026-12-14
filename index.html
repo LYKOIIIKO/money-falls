@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#f7b45f" />
+    <title>Money Falls</title>
+  </head>
+  <body>
+    <main id="app" class="app-shell">
+      <header class="game-header">
+        <p class="eyebrow">солнечный двор • money falls</p>
+        <h1>Поймай денежный дождь</h1>
+        <div class="hud" aria-live="polite">
+          <span>Счёт <strong id="score">0</strong></span>
+          <span>Время <strong id="time">60</strong></span>
+        </div>
+      </header>
+      <section class="game-card" aria-label="Игровое поле">
+        <div id="game" class="game-stage"></div>
+        <div id="start-panel" class="game-panel">
+          <p class="panel-kicker">Раунд на 60 секунд</p>
+          <h2>Лови купюры и беги быстрее ветра</h2>
+          <p>Стрелки или A/D — бег. Пробел — прыжок.</p>
+          <button id="start-button" type="button">Играть</button>
+        </div>
+        <div id="result-panel" class="game-panel is-hidden">
+          <p class="panel-kicker">Раунд завершён</p>
+          <h2>Деньги пойманы!</h2>
+          <p>Твой результат: <strong id="result-score">0</strong></p>
+          <button id="retry-button" type="button">Ещё раз</button>
+        </div>
+      </section>
+      <p id="status" class="status" aria-live="polite">Нажми «Играть», когда будешь готов.</p>
+    </main>
+    <script type="module" src="/src/app/main.ts"></script>
+  </body>
+</html>
