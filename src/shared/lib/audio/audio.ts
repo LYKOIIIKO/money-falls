@@ -92,18 +92,22 @@ class PhaserGameAudio implements GameAudio {
   attach(manager: Phaser.Sound.BaseSoundManager): void {
     this.manager = manager;
     manager.pauseOnBlur = false;
-    this.music ??= manager.add(MUSIC_KEY, { loop: true, volume: this.musicVolume });
+    this.music ??= manager.add(MUSIC_KEY, {
+      loop: true,
+      volume: this.musicVolume,
+      mute: this.musicMuted,
+    });
   }
 
   startMusic(): void {
     if (!this.music || this.music.isPlaying) return;
     if (this.music.isPaused) this.music.resume();
-    else this.music.play({ loop: true, volume: this.musicVolume });
+    else this.music.play({ loop: true, volume: this.musicVolume, mute: this.musicMuted });
   }
 
   setMusicVolume(volume: number): void {
     this.musicVolume = clampVolume(volume);
-    this.adjustableMusic()?.setVolume(this.musicMuted ? 0 : this.musicVolume);
+    this.adjustableMusic()?.setVolume(this.musicVolume);
   }
 
   getMusicVolume(): number { return this.musicVolume; }

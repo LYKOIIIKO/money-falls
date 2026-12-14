@@ -92,7 +92,6 @@ export class RoundScene extends Phaser.Scene {
     if (!this.active || this.state.status !== 'playing') return;
     this.active = false;
     this.state = pauseRound(this.state);
-    this.player.body.setVelocity(0, 0);
     this.player.sprite.anims.pause();
     this.input.keyboard?.resetKeys();
     this.physics.world.pause();
@@ -130,6 +129,7 @@ export class RoundScene extends Phaser.Scene {
 
   private finishRound(): void {
     this.active = false;
+    this.player.sprite.anims.pause();
     this.bills.clear(true, true);
     roundEvents.emit('finished', this.state);
   }
