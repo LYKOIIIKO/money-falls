@@ -1,4 +1,4 @@
-import { ROUND_DURATION_MS } from '../../shared/config/game';
+import { ROUND_DURATION_MS } from '../../shared/config/round';
 
 export type RoundStatus = 'idle' | 'playing' | 'finished';
 export interface RoundState { status: RoundStatus; elapsedMs: number; score: number; }
