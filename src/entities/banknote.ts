@@ -1,27 +1,37 @@
 import Phaser from 'phaser';
+import { FLOOR_Y_PX } from '../shared/config/game';
 import {
-  FLOOR_Y_PX,
-  SMALL_BILL_HEIGHT_PX,
-  SMALL_BILL_VALUE,
-  SMALL_BILL_WIDTH_PX,
-} from '../shared/config/game';
+  BILL_CONFIG,
+  BILL_SWAY_AMPLITUDE_PX,
+  BILL_SWAY_PERIOD_MS,
+  BILL_TILT_DEGREES,
+  type BillKind,
+} from '../shared/config/banknote';
 
-export interface SmallBill extends Phaser.Physics.Arcade.Image {
-  billValue: typeof SMALL_BILL_VALUE;
+export interface Bill extends Phaser.Physics.Arcade.Image {
+  billKind: BillKind;
+  billValue: number;
 }
 
-export function createSmallBill(scene: Phaser.Scene, x: number): SmallBill {
-  const bill = scene.physics.add.image(x, -30, 'small-bill') as SmallBill;
-  bill.setDisplaySize(SMALL_BILL_WIDTH_PX, SMALL_BILL_HEIGHT_PX);
+export function createBill(scene: Phaser.Scene, x: number, kind: BillKind, spawnedAtMs: number): Bill {
+  const config = BILL_CONFIG[kind];
+  const bill = scene.physics.add.image(x, -config.heightPx / 2, config.textureKey) as Bill;
+  bill.setDisplaySize(config.widthPx, config.heightPx);
+  (bill.body as Phaser.Physics.Arcade.Body).allowGravity = false;
+  bill.setVelocityY(config.fallSpeedPxPerSecond);
   bill.setVelocityX(0);
   bill.setData('baseX', x);
-  bill.billValue = SMALL_BILL_VALUE;
+  bill.setData('spawnedAtMs', spawnedAtMs);
+  bill.billKind = kind;
+  bill.billValue = config.value;
   return bill;
 }
 
-export function updateSmallBill(bill: SmallBill, elapsedMs: number): void {
+export function updateBill(bill: Bill, elapsedMs: number): void {
   const baseX = bill.getData('baseX') as number;
-  bill.x = baseX + Math.sin(elapsedMs / 260) * 24;
-  bill.angle = Math.sin(elapsedMs / 230) * 7;
-  if (bill.y > FLOOR_Y_PX - SMALL_BILL_HEIGHT_PX / 2) bill.destroy();
+  const spawnedAtMs = bill.getData('spawnedAtMs') as number;
+  const billAgeMs = elapsedMs - spawnedAtMs;
+  bill.x = baseX + Math.sin((billAgeMs / BILL_SWAY_PERIOD_MS) * Math.PI * 2) * BILL_SWAY_AMPLITUDE_PX;
+  bill.angle = Math.sin((billAgeMs / BILL_SWAY_PERIOD_MS) * Math.PI * 2) * BILL_TILT_DEGREES;
+  if (bill.y > FLOOR_Y_PX - bill.displayHeight / 2) bill.destroy();
 }
