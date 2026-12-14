@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { advanceRound, collectBill, remainingSeconds, startRound } from '../src/features/round/roundState';
+import { advanceRound, collectBill, pauseRound, remainingSeconds, resumeRound, startRound } from '../src/features/round/roundState';
 import { getScheduledSpawnsBetween, ROUND_SPAWN_SCHEDULE } from '../src/features/round/roundSchedule';
 
 describe('round state at the browser game seam', () => {
@@ -17,6 +17,14 @@ describe('round state at the browser game seam', () => {
   it('ignores collection after the round ends', () => {
     const finished = advanceRound(startRound(), 60_000);
     expect(collectBill(finished, 1).score).toBe(0);
+  });
+
+  it('freezes elapsed time while paused and resumes from the saved moment', () => {
+    const paused = pauseRound(advanceRound(startRound(), 12_345));
+
+    expect(paused).toEqual({ status: 'paused', elapsedMs: 12_345, score: 0 });
+    expect(advanceRound(paused, 30_000)).toEqual(paused);
+    expect(resumeRound(paused)).toEqual({ status: 'playing', elapsedMs: 12_345, score: 0 });
   });
 
   it('keeps a rest between each wave', () => {

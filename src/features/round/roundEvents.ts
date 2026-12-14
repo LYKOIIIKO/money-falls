@@ -1,6 +1,16 @@
 import type { RoundState } from './roundState';
 
-type EventMap = { ready: undefined; start: undefined; retry: undefined; score: RoundState; tick: RoundState; finished: RoundState };
+type EventMap = {
+  ready: undefined;
+  start: undefined;
+  retry: undefined;
+  pause: undefined;
+  resume: undefined;
+  paused: RoundState;
+  score: RoundState;
+  tick: RoundState;
+  finished: RoundState;
+};
 type Listener<T> = (payload: T) => void;
 
 class RoundEventBus {

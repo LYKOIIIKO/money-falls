@@ -11,7 +11,7 @@ import {
 import { addTransparentCrop } from '../../shared/assets/cropTexture';
 import { getGameAudio, type GameAudio } from '../audio/audio';
 import { roundEvents } from './roundEvents';
-import { advanceRound, collectBill, createRoundState, startRound, type RoundState } from './roundState';
+import { advanceRound, collectBill, createRoundState, pauseRound, resumeRound, startRound, type RoundState } from './roundState';
 import { ROUND_SPAWN_SCHEDULE, type BillSpawn } from './roundSchedule';
 
 const SMALL_BILL_CROP = { x: 720, y: 635, width: 270, height: 180 };
@@ -57,6 +57,8 @@ export class RoundScene extends Phaser.Scene {
     this.physics.add.overlap(this.player.hitbox, this.bills, this.collectBill, undefined, this);
     roundEvents.on('start', () => this.beginRound());
     roundEvents.on('retry', () => this.beginRound());
+    roundEvents.on('pause', () => this.pauseActiveRound());
+    roundEvents.on('resume', () => this.resumePausedRound());
     roundEvents.emit('ready', undefined);
   }
 
@@ -84,9 +86,33 @@ export class RoundScene extends Phaser.Scene {
     this.elapsedMs = 0;
     this.state = startRound();
     this.spawnIndex = 0;
+    this.physics.world.resume();
+    this.player.sprite.anims.resume();
     resetPlayer(this.player, FLOOR_Y_PX);
     this.bills.clear(true, true);
     this.spawnDueBills(-1);
+    roundEvents.emit('tick', this.state);
+  }
+
+  private pauseActiveRound(): void {
+    if (!this.active || this.state.status !== 'playing') return;
+    this.active = false;
+    this.state = pauseRound(this.state);
+    this.player.body.setVelocity(0, 0);
+    this.player.sprite.anims.pause();
+    this.input.keyboard?.resetKeys();
+    this.physics.world.pause();
+    this.audio.pause();
+    roundEvents.emit('paused', this.state);
+  }
+
+  private resumePausedRound(): void {
+    if (this.state.status !== 'paused') return;
+    this.state = resumeRound(this.state);
+    this.active = true;
+    this.physics.world.resume();
+    this.player.sprite.anims.resume();
+    this.audio.resume();
     roundEvents.emit('tick', this.state);
   }
 

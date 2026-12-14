@@ -13,8 +13,10 @@ const resultRecordElement = document.querySelector<HTMLElement>('#result-record'
 const recordStatusElement = document.querySelector<HTMLElement>('#record-status')!;
 const statusElement = document.querySelector<HTMLElement>('#status')!;
 const startPanel = document.querySelector<HTMLElement>('#start-panel')!;
+const pausePanel = document.querySelector<HTMLElement>('#pause-panel')!;
 const resultPanel = document.querySelector<HTMLElement>('#result-panel')!;
 const startButton = document.querySelector<HTMLButtonElement>('#start-button')!;
+const continueButton = document.querySelector<HTMLButtonElement>('#continue-button')!;
 const retryButton = document.querySelector<HTMLButtonElement>('#retry-button')!;
 const musicVolumeElement = document.querySelector<HTMLInputElement>('#music-volume')!;
 const musicMuteElement = document.querySelector<HTMLInputElement>('#music-mute')!;
@@ -28,16 +30,24 @@ let pendingScore: number | undefined;
 
 const showStart = (): void => {
   startPanel.classList.remove('is-hidden');
+  pausePanel.classList.add('is-hidden');
   resultPanel.classList.add('is-hidden');
   startButton.focus();
 };
 
 const begin = (): void => {
   startPanel.classList.add('is-hidden');
+  pausePanel.classList.add('is-hidden');
   resultPanel.classList.add('is-hidden');
   statusElement.textContent = 'Раунд идёт. Лови зелёные купюры!';
   audio.startMusic();
   roundEvents.emit('start', undefined);
+};
+
+const continueRound = (): void => {
+  pausePanel.classList.add('is-hidden');
+  statusElement.textContent = 'Раунд продолжается. Лови зелёные купюры!';
+  roundEvents.emit('resume', undefined);
 };
 
 const showRecord = (record: number): void => {
@@ -70,6 +80,7 @@ roundEvents.on('ready', () => {
   showStart();
 });
 startButton.addEventListener('click', begin);
+continueButton.addEventListener('click', continueRound);
 retryButton.addEventListener('click', begin);
 musicVolumeElement.addEventListener('input', () => audio.setMusicVolume(Number(musicVolumeElement.value)));
 musicMuteElement.addEventListener('change', () => audio.setMusicMuted(musicMuteElement.checked));
@@ -81,6 +92,11 @@ roundEvents.on('tick', (state) => {
 roundEvents.on('score', (state) => {
   scoreElement.textContent = String(state.score);
   statusElement.textContent = 'Есть! Купюра добавила очко.';
+});
+roundEvents.on('paused', () => {
+  pausePanel.classList.remove('is-hidden');
+  statusElement.textContent = 'Раунд на паузе. Состояние сохранено.';
+  if (document.visibilityState === 'visible') continueButton.focus();
 });
 roundEvents.on('finished', (state) => {
   scoreElement.textContent = String(state.score);
@@ -95,6 +111,10 @@ roundEvents.on('finished', (state) => {
 
 void recordClient.loadRecord().then((record: GuestRecord) => showRecord(record.record)).catch(() => {
   recordStatusElement.textContent = 'Рекорд пока недоступен.';
+});
+
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'hidden') roundEvents.emit('pause', undefined);
 });
 
 createGame();
