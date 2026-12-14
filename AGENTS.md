@@ -13,6 +13,10 @@ File agreed change requests as GitHub issues. Implement only on a separate, expl
 
 Before implementing a GitHub issue, read the [implementation workflow](docs/agents/implementation.md).
 
+Before writing or changing code, read and apply the [code standards](code-standarts.md).
+
+Before creating or reviewing game visuals, open the images and read the requirements in the [approved concept art guide](docs/concept-art/README.md).
+
 When you receive a task from another chat, read the [task handoff guide](docs/agents/handoff.md).
 
 ## Pull requests
