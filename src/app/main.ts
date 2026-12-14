@@ -12,8 +12,6 @@ const resultPanel = document.querySelector<HTMLElement>('#result-panel')!;
 const startButton = document.querySelector<HTMLButtonElement>('#start-button')!;
 const retryButton = document.querySelector<HTMLButtonElement>('#retry-button')!;
 
-createGame();
-
 const showStart = (): void => {
   startPanel.classList.remove('is-hidden');
   resultPanel.classList.add('is-hidden');
@@ -27,6 +25,10 @@ const begin = (): void => {
   roundEvents.emit('start', undefined);
 };
 
+roundEvents.on('ready', () => {
+  startButton.disabled = false;
+  showStart();
+});
 startButton.addEventListener('click', begin);
 retryButton.addEventListener('click', begin);
 roundEvents.on('tick', (state) => {
@@ -46,4 +48,4 @@ roundEvents.on('finished', (state) => {
   retryButton.focus();
 });
 
-showStart();
+createGame();
