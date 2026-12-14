@@ -19,7 +19,9 @@ h1 { margin-bottom: 0; color: #462c67; font-size: clamp(2.1rem, 5vw, 3.8rem); li
 .game-panel p:not(.panel-kicker) { margin-bottom: 20px; font-size: 1.1rem; }
 button { border: 0; border-radius: 999px; padding: 12px 34px; color: #fff; background: #db4e7a; font: inherit; font-size: 1.25rem; font-weight: 800; cursor: pointer; box-shadow: 0 5px 0 #a53d61; }
 button:hover { background: #ef628b; }
+button.secondary-button { margin-bottom: 12px; color: #462c67; background: #ffe6a4; box-shadow: 0 5px 0 #c89a5a; font-size: 1rem; }
 button:focus-visible { outline: 4px solid #ffe6a4; outline-offset: 4px; }
 .is-hidden { display: none; }
+.record-status { min-height: 1.5em; margin-bottom: 12px; color: #ffe6a4; font-weight: 700; }
 .status { text-align: center; color: #704f74; font-weight: 700; margin: 14px 0 0; }
 @media (max-width: 700px) { .app-shell { padding: 18px 12px; } .hud { margin-left: 0; width: 100%; } .hud span { flex: 1; text-align: center; } }
