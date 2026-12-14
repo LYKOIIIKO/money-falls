@@ -18,8 +18,6 @@ const audio = getGameAudio();
 
 musicVolumeElement.value = String(audio.getMusicVolume());
 
-createGame();
-
 const showStart = (): void => {
   startPanel.classList.remove('is-hidden');
   resultPanel.classList.add('is-hidden');
@@ -34,6 +32,10 @@ const begin = (): void => {
   roundEvents.emit('start', undefined);
 };
 
+roundEvents.on('ready', () => {
+  startButton.disabled = false;
+  showStart();
+});
 startButton.addEventListener('click', begin);
 retryButton.addEventListener('click', begin);
 musicVolumeElement.addEventListener('input', () => audio.setMusicVolume(Number(musicVolumeElement.value)));
@@ -55,4 +57,4 @@ roundEvents.on('finished', (state) => {
   retryButton.focus();
 });
 
-showStart();
+createGame();
