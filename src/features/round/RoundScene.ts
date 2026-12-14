@@ -12,6 +12,7 @@ import {
   WORLD_GRAVITY_PX_PER_SECOND,
 } from '../../shared/config/game';
 import { addTransparentCrop } from '../../shared/assets/cropTexture';
+import { getGameAudio, type GameAudio } from '../audio/audio';
 import { roundEvents } from './roundEvents';
 import { advanceRound, collectBill, createRoundState, startRound, type RoundState } from './roundState';
 
@@ -27,6 +28,7 @@ export class RoundScene extends Phaser.Scene {
   private active = false;
   private elapsedMs = 0;
   private spawnTimer?: Phaser.Time.TimerEvent;
+  private audio!: GameAudio;
 
   constructor() { super('RoundScene'); }
 
@@ -36,6 +38,7 @@ export class RoundScene extends Phaser.Scene {
   }
 
   create(): void {
+    this.audio = getGameAudio();
     this.add.image(0, 0, 'courtyard').setOrigin(0, 0).setDisplaySize(GAME_WIDTH_PX, GAME_HEIGHT_PX);
     addTransparentCrop(this, 'character-sheet', 'player-idle', PLAYER_IDLE_CROP);
     addTransparentCrop(this, 'character-sheet', 'player-jump', PLAYER_JUMP_CROP);
@@ -53,7 +56,7 @@ export class RoundScene extends Phaser.Scene {
     if (!this.active) return;
     this.elapsedMs += delta;
     this.state = advanceRound(this.state, delta);
-    updatePlayer(this.player, this.keys);
+    if (updatePlayer(this.player, this.keys)) this.audio.playJump();
     this.bills.getChildren().forEach((child) => updateSmallBill(child as SmallBill, this.elapsedMs));
     roundEvents.emit('tick', this.state);
     if (this.state.status === 'finished') this.finishRound();
@@ -88,6 +91,7 @@ export class RoundScene extends Phaser.Scene {
     const bill = objects[1] as SmallBill;
     if (!bill.active || !this.active) return;
     bill.destroy();
+    this.audio.playCatch();
     this.state = collectBill(this.state, bill.billValue);
     roundEvents.emit('score', this.state);
   }

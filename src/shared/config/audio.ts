@@ -1,0 +1,4 @@
+export const MUSIC_DEFAULT_VOLUME = 0.55;
+export const EFFECT_VOLUME = 0.75;
+export const JUMP_EFFECT_DURATION_SECONDS = 0.14;
+export const CATCH_EFFECT_DURATION_SECONDS = 0.18;

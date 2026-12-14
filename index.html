@@ -15,6 +15,14 @@
           <span>Счёт <strong id="score">0</strong></span>
           <span>Время <strong id="time">60</strong></span>
         </div>
+        <div class="audio-controls" aria-label="Настройки музыки">
+          <label for="music-volume">Музыка</label>
+          <input id="music-volume" type="range" min="0" max="1" step="0.01" value="0.55" />
+          <label class="mute-control" for="music-mute">
+            <input id="music-mute" type="checkbox" />
+            Выкл.
+          </label>
+        </div>
       </header>
       <section class="game-card" aria-label="Игровое поле">
         <div id="game" class="game-stage"></div>

@@ -1,5 +1,6 @@
 import './styles.css';
 import { createGame } from './game';
+import { getGameAudio } from '../features/audio/audio';
 import { roundEvents } from '../features/round/roundEvents';
 import { remainingSeconds } from '../features/round/roundState';
 
@@ -11,6 +12,11 @@ const startPanel = document.querySelector<HTMLElement>('#start-panel')!;
 const resultPanel = document.querySelector<HTMLElement>('#result-panel')!;
 const startButton = document.querySelector<HTMLButtonElement>('#start-button')!;
 const retryButton = document.querySelector<HTMLButtonElement>('#retry-button')!;
+const musicVolumeElement = document.querySelector<HTMLInputElement>('#music-volume')!;
+const musicMuteElement = document.querySelector<HTMLInputElement>('#music-mute')!;
+const audio = getGameAudio();
+
+musicVolumeElement.value = String(audio.getMusicVolume());
 
 createGame();
 
@@ -24,11 +30,14 @@ const begin = (): void => {
   startPanel.classList.add('is-hidden');
   resultPanel.classList.add('is-hidden');
   statusElement.textContent = 'Раунд идёт. Лови зелёные купюры!';
+  audio.startMusic();
   roundEvents.emit('start', undefined);
 };
 
 startButton.addEventListener('click', begin);
 retryButton.addEventListener('click', begin);
+musicVolumeElement.addEventListener('input', () => audio.setMusicVolume(Number(musicVolumeElement.value)));
+musicMuteElement.addEventListener('change', () => audio.setMusicMuted(musicMuteElement.checked));
 roundEvents.on('tick', (state) => {
   scoreElement.textContent = String(state.score);
   timeElement.textContent = String(remainingSeconds(state));
