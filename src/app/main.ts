@@ -1,9 +1,8 @@
 import './styles.css';
 import { createGame } from './game';
-import { getGameAudio } from '../features/audio/audio';
-import { roundEvents } from '../features/round/roundEvents';
-import { remainingSeconds } from '../features/round/roundState';
-import { createGuestRecordClient, type GuestRecord } from '../features/record/guestRecord';
+import { getGameAudio } from '../shared/lib/audio/audio';
+import { remainingSeconds, roundEvents } from '../features/round';
+import { createGuestRecordClient, type GuestRecord } from '../features/record';
 
 const scoreElement = document.querySelector<HTMLElement>('#score')!;
 const timeElement = document.querySelector<HTMLElement>('#time')!;
@@ -27,26 +26,37 @@ const retryRecordButton = document.querySelector<HTMLButtonElement>('#retry-reco
 const recordClient = createGuestRecordClient();
 let personalRecord = 0;
 let pendingScore: number | undefined;
+let recordMutationVersion = 0;
+let saveInFlight: Promise<void> | undefined;
+let higherScoreQueued = false;
+
+type PanelName = 'start' | 'pause' | 'result' | 'none';
+
+const setPanel = (panel: PanelName): void => {
+  startPanel.classList.toggle('is-hidden', panel !== 'start');
+  pausePanel.classList.toggle('is-hidden', panel !== 'pause');
+  resultPanel.classList.toggle('is-hidden', panel !== 'result');
+};
+
+const updateRetryRecordButton = (): void => {
+  retryRecordButton.classList.toggle('is-hidden', pendingScore === undefined || pendingScore <= personalRecord);
+};
 
 const showStart = (): void => {
-  startPanel.classList.remove('is-hidden');
-  pausePanel.classList.add('is-hidden');
-  resultPanel.classList.add('is-hidden');
+  setPanel('start');
   startButton.focus();
 };
 
 const begin = (): void => {
-  startPanel.classList.add('is-hidden');
-  pausePanel.classList.add('is-hidden');
-  resultPanel.classList.add('is-hidden');
-  statusElement.textContent = 'Раунд идёт. Лови зелёные купюры!';
+  setPanel('none');
+  statusElement.textContent = 'Раунд идёт. Собирай купюры!';
   audio.startMusic();
   roundEvents.emit('start', undefined);
 };
 
 const continueRound = (): void => {
-  pausePanel.classList.add('is-hidden');
-  statusElement.textContent = 'Раунд продолжается. Лови зелёные купюры!';
+  setPanel('none');
+  statusElement.textContent = 'Раунд продолжается. Собирай купюры!';
   roundEvents.emit('resume', undefined);
 };
 
@@ -56,23 +66,52 @@ const showRecord = (record: number): void => {
   resultRecordElement.textContent = String(record);
 };
 
-const saveCompletedScore = async (score: number): Promise<void> => {
-  pendingScore = score;
-  retryRecordButton.classList.add('is-hidden');
-  recordStatusElement.textContent = 'Сохраняю результат…';
-  try {
-    const saved = await recordClient.saveScore(score);
-    showRecord(saved.record);
-    pendingScore = undefined;
-    recordStatusElement.textContent = 'Рекорд подтверждён сервером.';
-  } catch {
-    recordStatusElement.textContent = 'Не удалось сохранить новый рекорд.';
-    retryRecordButton.classList.remove('is-hidden');
+const drainPendingRecord = (): Promise<void> => {
+  if (saveInFlight) return saveInFlight;
+  saveInFlight = (async () => {
+    while (pendingScore !== undefined && pendingScore > personalRecord) {
+      const scoreToSave = pendingScore;
+      retryRecordButton.classList.add('is-hidden');
+      recordStatusElement.textContent = 'Сохраняю результат…';
+      try {
+        const saved = await recordClient.saveScore(scoreToSave);
+        if (saved.record < scoreToSave) throw new Error('Сервер вернул старый рекорд');
+        showRecord(saved.record);
+        if (pendingScore !== undefined && pendingScore <= personalRecord) pendingScore = undefined;
+        recordStatusElement.textContent = 'Рекорд подтверждён сервером.';
+      } catch {
+        recordStatusElement.textContent = 'Не удалось сохранить новый рекорд.';
+        updateRetryRecordButton();
+        return;
+      }
+    }
+    updateRetryRecordButton();
+  })().finally(() => {
+    const shouldContinue = higherScoreQueued;
+    higherScoreQueued = false;
+    saveInFlight = undefined;
+    if (shouldContinue) void drainPendingRecord();
+  });
+  return saveInFlight;
+};
+
+const saveCompletedScore = (score: number): void => {
+  if (pendingScore !== undefined && score <= pendingScore) {
+    updateRetryRecordButton();
+    return;
   }
+  if (score <= personalRecord) return;
+  pendingScore = score;
+  recordMutationVersion += 1;
+  if (saveInFlight) {
+    higherScoreQueued = true;
+    return;
+  }
+  void drainPendingRecord();
 };
 
 const retrySave = (): void => {
-  if (pendingScore !== undefined) void saveCompletedScore(pendingScore);
+  if (pendingScore !== undefined && pendingScore > personalRecord) void drainPendingRecord();
 };
 
 roundEvents.on('ready', () => {
@@ -91,10 +130,10 @@ roundEvents.on('tick', (state) => {
 });
 roundEvents.on('score', (state) => {
   scoreElement.textContent = String(state.score);
-  statusElement.textContent = 'Есть! Купюра добавила очко.';
+  statusElement.textContent = 'Есть! Счёт обновлён.';
 });
 roundEvents.on('paused', () => {
-  pausePanel.classList.remove('is-hidden');
+  setPanel('pause');
   statusElement.textContent = 'Раунд на паузе. Состояние сохранено.';
   if (document.visibilityState === 'visible') continueButton.focus();
 });
@@ -109,7 +148,10 @@ roundEvents.on('finished', (state) => {
   void saveCompletedScore(state.score);
 });
 
-void recordClient.loadRecord().then((record: GuestRecord) => showRecord(record.record)).catch(() => {
+const initialRecordVersion = recordMutationVersion;
+void recordClient.loadRecord().then((record: GuestRecord) => {
+  if (recordMutationVersion === initialRecordVersion) showRecord(record.record);
+}).catch(() => {
   recordStatusElement.textContent = 'Рекорд пока недоступен.';
 });
 

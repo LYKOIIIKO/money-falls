@@ -1,12 +1,12 @@
 import Phaser from 'phaser';
-import { FLOOR_Y_PX } from '../shared/config/game';
+import { FLOOR_Y_PX } from '../../shared/config/game';
 import {
   BILL_CONFIG,
   BILL_SWAY_AMPLITUDE_PX,
   BILL_SWAY_PERIOD_MS,
   BILL_TILT_DEGREES,
   type BillKind,
-} from '../shared/config/banknote';
+} from '../../shared/config/banknote';
 
 export interface Bill extends Phaser.Physics.Arcade.Sprite {
   billKind: BillKind;

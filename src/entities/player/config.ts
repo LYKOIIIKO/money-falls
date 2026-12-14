@@ -1,6 +1,7 @@
 export const playerConfig = {
   startXPx: 170,
   bodyWidthPx: 64,
+  worldInsetPx: 32,
   bodyHeightPx: 138,
   poseHeightPx: 156,
   speedPxPerSecond: 310,

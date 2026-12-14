@@ -2,19 +2,20 @@ import Phaser from 'phaser';
 import courtyardUrl from '../../assets/courtyard.png';
 import characterSheetUrl from '../../assets/character-and-banknotes.png';
 import { createBill, updateBill, type Bill } from '../../entities/banknote';
-import { createPlayer, preloadPlayer, resetPlayer, updatePlayer, type PlayerActor, type PlayerKeys } from '../../entities/player';
+import { createPlayer, playerConfig, preloadPlayer, resetPlayer, updatePlayer, type PlayerActor, type PlayerKeys } from '../../entities/player';
 import {
   FLOOR_Y_PX,
   GAME_HEIGHT_PX,
   GAME_WIDTH_PX,
 } from '../../shared/config/game';
 import { addTransparentCrop } from '../../shared/assets/cropTexture';
-import { getGameAudio, type GameAudio } from '../audio/audio';
+import { attachGameAudio, preloadGameAudio, type GameAudio } from '../../shared/lib/audio/audio';
 import { roundEvents } from './roundEvents';
 import { advanceRound, collectBill, createRoundState, pauseRound, resumeRound, startRound, type RoundState } from './roundState';
-import { ROUND_SPAWN_SCHEDULE, type BillSpawn } from './roundSchedule';
+import { ROUND_SPAWN_SCHEDULE } from './roundSchedule';
+import { createPlayerKeys } from './input';
 
-const SMALL_BILL_CROP = { x: 720, y: 635, width: 270, height: 180 };
+const SMALL_BILL_CROP = { x: 720, y: 635, width: 240, height: 180 };
 const MEDIUM_BILL_CROP = { x: 965, y: 590, width: 350, height: 220 };
 const LARGE_BILL_CROP = { x: 1_285, y: 535, width: 455, height: 300 };
 const PLAYER_IDLE_CROP = { x: 0, y: 0, width: 360, height: 870 };
@@ -36,10 +37,11 @@ export class RoundScene extends Phaser.Scene {
     this.load.image('courtyard', courtyardUrl);
     this.load.image('character-sheet', characterSheetUrl);
     preloadPlayer(this);
+    preloadGameAudio(this);
   }
 
   create(): void {
-    this.audio = getGameAudio();
+    this.audio = attachGameAudio(this);
     this.add.image(0, 0, 'courtyard').setOrigin(0, 0).setDisplaySize(GAME_WIDTH_PX, GAME_HEIGHT_PX);
     addTransparentCrop(this, 'character-sheet', 'player-idle', PLAYER_IDLE_CROP, {
       backgroundSeed: { x: 170, y: 800 },
@@ -50,13 +52,12 @@ export class RoundScene extends Phaser.Scene {
     addTransparentCrop(this, 'character-sheet', 'small-bill', SMALL_BILL_CROP);
     addTransparentCrop(this, 'character-sheet', 'medium-bill', MEDIUM_BILL_CROP);
     addTransparentCrop(this, 'character-sheet', 'large-bill', LARGE_BILL_CROP);
-    this.physics.world.setBounds(0, 0, GAME_WIDTH_PX, FLOOR_Y_PX);
+    this.physics.world.setBounds(playerConfig.worldInsetPx, 0, GAME_WIDTH_PX - playerConfig.worldInsetPx * 2, FLOOR_Y_PX);
     this.player = createPlayer(this, FLOOR_Y_PX);
-    this.keys = this.createKeys();
+    this.keys = createPlayerKeys(this);
     this.bills = this.physics.add.group({ allowGravity: false });
     this.physics.add.overlap(this.player.hitbox, this.bills, this.collectBill, undefined, this);
     roundEvents.on('start', () => this.beginRound());
-    roundEvents.on('retry', () => this.beginRound());
     roundEvents.on('pause', () => this.pauseActiveRound());
     roundEvents.on('resume', () => this.resumePausedRound());
     roundEvents.emit('ready', undefined);
@@ -72,13 +73,6 @@ export class RoundScene extends Phaser.Scene {
     this.bills.getChildren().forEach((child) => updateBill(child as Bill, this.elapsedMs));
     roundEvents.emit('tick', this.state);
     if (this.state.status === 'finished') this.finishRound();
-  }
-
-  private createKeys(): PlayerKeys {
-    const keyboard = this.input.keyboard!;
-    const cursorKeys = keyboard.createCursorKeys();
-    const extraKeys = keyboard.addKeys('A,D,SPACE') as Record<string, Phaser.Input.Keyboard.Key>;
-    return { left: cursorKeys.left, right: cursorKeys.right, leftAlt: extraKeys.A, rightAlt: extraKeys.D, jump: extraKeys.SPACE };
   }
 
   private beginRound(): void {
@@ -120,13 +114,9 @@ export class RoundScene extends Phaser.Scene {
     while (this.spawnIndex < ROUND_SPAWN_SCHEDULE.length) {
       const spawn = ROUND_SPAWN_SCHEDULE[this.spawnIndex];
       if (spawn.elapsedMs > this.state.elapsedMs) break;
-      if (spawn.elapsedMs > previousElapsedMs) this.createScheduledBill(spawn);
+      if (spawn.elapsedMs > previousElapsedMs) createBill(this.bills, spawn.x, spawn.kind, spawn.elapsedMs);
       this.spawnIndex += 1;
     }
-  }
-
-  private createScheduledBill(spawn: BillSpawn): Bill {
-    return createBill(this.bills, spawn.x, spawn.kind, spawn.elapsedMs);
   }
 
   private collectBill(...objects: unknown[]): void {

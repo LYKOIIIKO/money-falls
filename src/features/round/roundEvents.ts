@@ -3,7 +3,6 @@ import type { RoundState } from './roundState';
 type EventMap = {
   ready: undefined;
   start: undefined;
-  retry: undefined;
   pause: undefined;
   resume: undefined;
   paused: RoundState;

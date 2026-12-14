@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { RoundScene } from '../features/round/RoundScene';
+import { RoundScene } from '../features/round';
 import { playerConfig } from '../entities/player';
 import { GAME_HEIGHT_PX, GAME_WIDTH_PX } from '../shared/config/game';
 
