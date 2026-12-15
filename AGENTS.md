@@ -21,6 +21,8 @@ When you receive a task from another chat, read the [task handoff guide](docs/ag
 
 ## Pull requests
 
+When the repository owner asks you to implement a GitHub issue or specification, that request also authorizes you to push the implementation branch to `LYKOIIIKO/money-falls` and open or update its pull request after completing the implementation and required checks. Proceed without asking the owner for separate confirmation.
+
 Only the repository owner may merge pull requests. Follow the [pull request rules](docs/agents/pull-requests.md).
 
 ## Agent skills
