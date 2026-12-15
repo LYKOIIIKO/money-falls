@@ -5,7 +5,8 @@
     "esModuleInterop": true, "allowSyntheticDefaultImports": true,
     "strict": true, "module": "ESNext", "moduleResolution": "Bundler",
     "resolveJsonModule": true, "isolatedModules": true, "noEmit": true,
-    "types": ["vite/client", "vitest/globals"]
+    "types": ["vite/client", "vitest/globals"],
+    "paths": { "@game/*": ["./src/*"], "@server/*": ["./server/*"] }
   },
   "include": ["src", "server", "tests", "vite.config.ts"]
 }

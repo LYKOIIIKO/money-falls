@@ -1,19 +1,19 @@
 import Phaser from 'phaser';
-import courtyardUrl from '../../assets/courtyard.png';
-import characterSheetUrl from '../../assets/character-and-banknotes.png';
-import { createBill, updateBill, type Bill } from '../../entities/banknote';
-import { createPlayer, playerConfig, preloadPlayer, resetPlayer, updatePlayer, type PlayerActor, type PlayerKeys } from '../../entities/player';
+import courtyardUrl from '@game/assets/courtyard.png';
+import characterSheetUrl from '@game/assets/character-and-banknotes.png';
+import { createBill, updateBill, type Bill } from '@game/entities/banknote';
+import { createPlayer, playerConfig, playerTextureHeightPx, preloadPlayer, resetPlayer, updatePlayer, type PlayerActor, type PlayerKeys } from '@game/entities/player';
 import {
   FLOOR_Y_PX,
   GAME_HEIGHT_PX,
   GAME_WIDTH_PX,
-} from '../../shared/config/game';
-import { addTransparentCrop } from '../../shared/assets/cropTexture';
-import { attachGameAudio, preloadGameAudio, type GameAudio } from '../../shared/lib/audio/audio';
-import { roundEvents } from './roundEvents';
-import { advanceRound, collectBill, createRoundState, pauseRound, resumeRound, startRound, type RoundState } from './roundState';
-import { ROUND_SPAWN_SCHEDULE } from './roundSchedule';
-import { createPlayerKeys } from './input';
+} from '@game/shared/config/game';
+import { addTransparentCrop } from '@game/shared/assets/cropTexture';
+import { attachGameAudio, preloadGameAudio, type GameAudio } from '@game/shared/lib/audio/audio';
+import { roundEvents } from '@game/features/round/roundEvents';
+import { advanceRound, collectBill, createRoundState, pauseRound, resumeRound, startRound, type RoundState } from '@game/features/round/roundState';
+import { ROUND_SPAWN_SCHEDULE } from '@game/features/round/roundSchedule';
+import { createPlayerKeys } from '@game/features/round/input';
 
 const SMALL_BILL_CROP = { x: 720, y: 635, width: 240, height: 180 };
 const MEDIUM_BILL_CROP = { x: 965, y: 590, width: 350, height: 220 };
@@ -45,9 +45,11 @@ export class RoundScene extends Phaser.Scene {
     this.add.image(0, 0, 'courtyard').setOrigin(0, 0).setDisplaySize(GAME_WIDTH_PX, GAME_HEIGHT_PX);
     addTransparentCrop(this, 'character-sheet', 'player-idle', PLAYER_IDLE_CROP, {
       backgroundSeed: { x: 170, y: 800 },
+      textureHeightPx: playerTextureHeightPx,
     });
     addTransparentCrop(this, 'character-sheet', 'player-jump', PLAYER_JUMP_CROP, {
       clear: { x: 340, y: 630, width: 62, height: 178 },
+      textureHeightPx: playerTextureHeightPx,
     });
     addTransparentCrop(this, 'character-sheet', 'small-bill', SMALL_BILL_CROP);
     addTransparentCrop(this, 'character-sheet', 'medium-bill', MEDIUM_BILL_CROP);
@@ -56,7 +58,11 @@ export class RoundScene extends Phaser.Scene {
     this.player = createPlayer(this, FLOOR_Y_PX);
     this.keys = createPlayerKeys(this);
     this.bills = this.physics.add.group({ allowGravity: false });
-    this.physics.add.overlap(this.player.hitbox, this.bills, this.collectBill, undefined, this);
+    this.physics.add.overlap(this.player.hitbox, this.bills, (_player, contactedBill) => {
+      if (contactedBill instanceof Phaser.Physics.Arcade.Sprite && 'billValue' in contactedBill) {
+        this.collectBill(contactedBill);
+      }
+    });
     roundEvents.on('start', () => this.beginRound());
     roundEvents.on('pause', () => this.pauseActiveRound());
     roundEvents.on('resume', () => this.resumePausedRound());
@@ -118,12 +124,13 @@ export class RoundScene extends Phaser.Scene {
     }
   }
 
-  private collectBill(...objects: unknown[]): void {
-    const bill = objects[1] as Bill;
+  private collectBill(bill: Phaser.Physics.Arcade.Sprite & Record<'billValue', unknown>): void {
     if (!bill.active || !this.active) return;
+    const points = bill.billValue;
+    if (typeof points !== 'number') return;
     bill.destroy();
     this.audio.playCatch();
-    this.state = collectBill(this.state, bill.billValue);
+    this.state = collectBill(this.state, points);
     roundEvents.emit('score', this.state);
   }
 

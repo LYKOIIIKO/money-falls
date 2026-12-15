@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { createGuestRecordClient, GUEST_ID_STORAGE_KEY } from '../src/features/record/guestRecord';
+import { createGuestRecordClient, GUEST_ID_STORAGE_KEY } from '@game/features/record/guestRecord';
 
 function createStorage(): Storage {
   const values = new Map<string, string>();

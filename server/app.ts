@@ -1,7 +1,7 @@
 import Fastify, { type FastifyInstance } from 'fastify';
 import fastifyStatic from '@fastify/static';
-import { registerGuestRecordRoutes } from './http/guestRecordRoutes';
-import { createSQLiteGuestRecordStore, type SQLiteDatabase } from './persistence/sqliteGuestRecordStore';
+import { registerGuestRecordRoutes } from '@server/http/guestRecordRoutes';
+import { createSQLiteGuestRecordStore, type SQLiteDatabase } from '@server/persistence/sqliteGuestRecordStore';
 
 export interface GuestRecordAppOptions {
   database?: SQLiteDatabase;

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { advanceRound, collectBill, pauseRound, remainingSeconds, resumeRound, startRound } from '../src/features/round/roundState';
-import { getScheduledSpawnsBetween, ROUND_SPAWN_SCHEDULE } from '../src/features/round/roundSchedule';
+import { advanceRound, collectBill, pauseRound, remainingSeconds, resumeRound, startRound } from '@game/features/round/roundState';
+import { getScheduledSpawnsBetween, ROUND_SPAWN_SCHEDULE } from '@game/features/round/roundSchedule';
 
 describe('round state at the browser game seam', () => {
   it('starts a fresh 60-second attempt', () => {

@@ -1,8 +1,8 @@
 import { mkdirSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { createRequire } from 'node:module';
-import type { GuestRecordStore } from '../domain/guestRecord';
-import { DEFAULT_DATABASE_PATH } from '../config';
+import type { GuestRecordStore } from '@server/domain/guestRecord';
+import { DEFAULT_DATABASE_PATH } from '@server/config';
 
 const { DatabaseSync } = createRequire(import.meta.url)('node:sqlite') as typeof import('node:sqlite');
 export type SQLiteDatabase = InstanceType<typeof DatabaseSync>;

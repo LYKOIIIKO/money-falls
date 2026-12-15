@@ -1,8 +1,8 @@
-import './styles.css';
-import { createGame } from './game';
-import { getGameAudio } from '../shared/lib/audio/audio';
-import { remainingSeconds, roundEvents } from '../features/round';
-import { createGuestRecordClient, type GuestRecord } from '../features/record';
+import '@game/app/styles.css';
+import { createGame } from '@game/app/game';
+import { getGameAudio } from '@game/shared/lib/audio/audio';
+import { remainingSeconds, roundEvents } from '@game/features/round';
+import { createGuestRecordClient, type GuestRecord } from '@game/features/record';
 
 const scoreElement = document.querySelector<HTMLElement>('#score')!;
 const timeElement = document.querySelector<HTMLElement>('#time')!;

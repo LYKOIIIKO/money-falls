@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import type { PlayerKeys } from '../../entities/player';
+import type { PlayerKeys } from '@game/entities/player';
 
 export function createPlayerKeys(scene: Phaser.Scene): PlayerKeys {
   const keyboard = scene.input.keyboard;

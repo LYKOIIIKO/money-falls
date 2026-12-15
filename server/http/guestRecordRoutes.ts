@@ -1,5 +1,5 @@
 import type { FastifyInstance } from 'fastify';
-import { readGuestRecord, saveGuestRecord, validGuestId, validScore, type GuestRecordStore } from '../domain/guestRecord';
+import { readGuestRecord, saveGuestRecord, validGuestId, validScore, type GuestRecordStore } from '@server/domain/guestRecord';
 
 type RecordPayload = { guestId?: unknown; score?: unknown };
 

@@ -1,4 +1,4 @@
-import type { RoundState } from './roundState';
+import type { RoundState } from '@game/features/round/roundState';
 
 type EventMap = {
   ready: undefined;

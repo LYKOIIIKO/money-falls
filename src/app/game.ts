@@ -1,7 +1,7 @@
 import Phaser from 'phaser';
-import { RoundScene } from '../features/round';
-import { playerConfig } from '../entities/player';
-import { GAME_HEIGHT_PX, GAME_WIDTH_PX } from '../shared/config/game';
+import { RoundScene } from '@game/features/round';
+import { playerConfig } from '@game/entities/player';
+import { GAME_BACKGROUND_COLOR, GAME_HEIGHT_PX, GAME_WIDTH_PX } from '@game/shared/config/game';
 
 export function createGame(): Phaser.Game {
   return new Phaser.Game({
@@ -9,7 +9,7 @@ export function createGame(): Phaser.Game {
     parent: 'game',
     width: GAME_WIDTH_PX,
     height: GAME_HEIGHT_PX,
-    backgroundColor: '#75c5f3',
+    backgroundColor: GAME_BACKGROUND_COLOR,
     render: { antialias: true, pixelArt: false },
     physics: { default: 'arcade', arcade: { gravity: { x: 0, y: playerConfig.gravityPxPerSecondSquared } } },
     scene: [RoundScene],

@@ -4,6 +4,7 @@ export const playerConfig = {
   worldInsetPx: 32,
   bodyHeightPx: 138,
   poseHeightPx: 156,
+  textureScale: 2,
   speedPxPerSecond: 310,
   jumpHeightPx: 125,
   gravityPxPerSecondSquared: 1_700,

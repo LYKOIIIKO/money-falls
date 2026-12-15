@@ -1,4 +1,4 @@
-import type { BillKind } from './banknote';
+import type { BillKind } from '@game/shared/config/banknote';
 
 export const ROUND_DURATION_MS = 60_000;
 

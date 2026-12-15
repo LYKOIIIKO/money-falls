@@ -1,6 +1,6 @@
-import { createGuestRecordApp } from './app';
+import { createGuestRecordApp } from '@server/app';
 import { resolve } from 'node:path';
-import { getServerConfig } from './config';
+import { getServerConfig } from '@server/config';
 
 const config = getServerConfig();
 const app = createGuestRecordApp({ databasePath: config.databasePath, staticRoot: resolve('dist') });

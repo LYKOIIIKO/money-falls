@@ -1,5 +1,5 @@
-import { ROUND_WAVE_CONFIG } from '../../shared/config/round';
-import type { BillKind } from '../../shared/config/banknote';
+import { ROUND_WAVE_CONFIG } from '@game/shared/config/round';
+import type { BillKind } from '@game/shared/config/banknote';
 
 export interface BillSpawn {
   elapsedMs: number;

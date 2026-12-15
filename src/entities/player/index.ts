@@ -1,10 +1,12 @@
 import Phaser from 'phaser';
-import runSheetUrl from '../../assets/player-run.png';
-import { playerConfig } from './config';
+import runSheetUrl from '@game/assets/player-run.png';
+import { playerConfig } from '@game/entities/player/config';
+import { addSmoothSquareFrames } from '@game/shared/assets/smoothTexture';
 
-export { playerConfig } from './config';
+export { playerConfig } from '@game/entities/player/config';
 
 const runTexture = 'player-run-frames';
+const runSheet = 'player-run-sheet';
 const runAnimation = 'player-run';
 
 export interface PlayerKeys {
@@ -22,10 +24,7 @@ export interface PlayerActor {
 }
 
 export function preloadPlayer(scene: Phaser.Scene): void {
-  scene.load.spritesheet(runTexture, runSheetUrl, {
-    frameWidth: playerConfig.runFrameSizePx,
-    frameHeight: playerConfig.runFrameSizePx,
-  });
+  scene.load.image(runSheet, runSheetUrl);
 }
 
 export function createPlayer(scene: Phaser.Scene, floorYPx: number): PlayerActor {
@@ -35,6 +34,7 @@ export function createPlayer(scene: Phaser.Scene, floorYPx: number): PlayerActor
   const body = hitbox.body as Phaser.Physics.Arcade.Body;
   body.setCollideWorldBounds(true);
   body.setAllowGravity(true);
+  addSmoothSquareFrames(scene, runSheet, runTexture, playerConfig.runFrameSizePx, playerTextureHeightPx);
   scene.anims.create({
     key: runAnimation,
     frames: scene.anims.generateFrameNumbers(runTexture),
@@ -45,6 +45,8 @@ export function createPlayer(scene: Phaser.Scene, floorYPx: number): PlayerActor
   fitPose(sprite);
   return { hitbox, body, sprite };
 }
+
+export const playerTextureHeightPx = playerConfig.poseHeightPx * playerConfig.textureScale;
 
 export function resetPlayer(player: PlayerActor, floorYPx: number): void {
   const { startXPx, bodyHeightPx } = playerConfig;
